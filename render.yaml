@@ -11,11 +11,11 @@ services:
       - key: GEMINI_API_KEY
         sync: false        # required: set the secret in the Render dashboard
       - key: GEMINI_PRIMARY_MODEL
-        value: gemini-4-hydrogen
-      - key: GEMINI_VERIFIER_MODEL
         value: gemini-3.5-flash-lite
-      - key: GEMINI_FALLBACK_MODEL
+      - key: GEMINI_VERIFIER_MODEL
         value: gemini-3.1-flash-lite
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-4-hydrogen
       # Optional paid Claude path: set ANTHROPIC_API_KEY and PRIMARY_PROVIDER=claude.
       - key: ANTHROPIC_API_KEY
         sync: false        # optional, leave empty for Gemini only

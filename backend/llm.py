@@ -57,18 +57,18 @@ T = TypeVar("T")
 
 # Defaults chosen from the Gemini API model + pricing pages (Dec 2026): all are
 # stable, on the free tier ("Free of charge"), accept images and PDF, and
-# support structured output. Primary and verifier differ in generation and
-# size (Gemini 4 vs a 3.5 Flash-Lite), so their misreadings are less
+# support structured output. Primary and verifier differ in generation
+# (3.5 vs 3.1 Flash-Lite), so their misreadings are less
 # correlated. Flash-Lite models were also the ones reliably available in a
 # live test on 2026-12-02, when gemini-3.8-flash / gemini-3.6-flash returned
 # 503 "high demand".
-DEFAULT_GEMINI_PRIMARY = "gemini-4-hydrogen"
-DEFAULT_GEMINI_VERIFIER = "gemini-3.5-flash-lite"
+DEFAULT_GEMINI_PRIMARY = "gemini-3.5-flash-lite"
+DEFAULT_GEMINI_VERIFIER = "gemini-3.1-flash-lite"
 # Used for reading, explaining and chat only when the primary model stays
 # overloaded (503), times out or is out of quota (429) after the retry. Its own
 # free-tier quota. Never used by the verifier (it must stay independent), and
 # never the verifier's model.
-DEFAULT_GEMINI_FALLBACK = "gemini-3.1-flash-lite"
+DEFAULT_GEMINI_FALLBACK = "gemini-4-hydrogen"
 
 
 # --------------------------------------------------------------------------
@@ -638,7 +638,7 @@ async def _gemini_extract(files: Files, model: str) -> ExtractedPanel:
 
 
 FALLBACK_WARNING = (
-    "The main reading model was busy, so a lighter backup model ({model}) read this report. "
+    "The main reading model was busy, so a backup model ({model}) read this report. "
     "Please compare the values with your paper carefully."
 )
 

@@ -178,7 +178,7 @@ def test_two_different_models_read_the_same_file(gemini):
     reading, name = run(llm.extract_verifier(IMG))
     assert primary.results[0].value_text == "8,2"
     assert (reading.results[0].value_text, name) == ("8.7", "gemini")
-    assert gemini.models_called() == ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
+    assert gemini.models_called() == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
     for call in gemini.calls:
         cfg = call["config"]
         assert cfg.system_instruction == prompts.EXTRACTION_SYSTEM
@@ -221,7 +221,7 @@ def test_extraction_runs_concurrently_through_the_api(gemini):
     body = r.json()
     assert body["verifier"] == "gemini"
     assert body["results"][0]["verify"] == {"status": "mismatch", "verifier_value": "8.7"}
-    assert sorted(gemini.models_called()) == ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]
+    assert sorted(gemini.models_called()) == ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"]
 
 
 # ---------------------------------------------------------------- cache
@@ -230,14 +230,14 @@ def test_extraction_runs_concurrently_through_the_api(gemini):
 def test_extraction_cache_by_file_bytes_and_model(gemini, monkeypatch):
     a = run(llm.extract_primary(IMG))
     b = run(llm.extract_primary([(b"\x89PNG fake", "image/png")]))  # same bytes -> cache hit
-    assert gemini.models_called() == ["gemini-4-hydrogen"]
+    assert gemini.models_called() == ["gemini-3.5-flash-lite"]
     assert a == b and a is not b  # copies, so callers can't corrupt the cache
     run(llm.extract_verifier(IMG))  # verifier is cached separately
     run(llm.extract_primary([(b"\x89PNG other", "image/png")]))  # different bytes -> new call
     monkeypatch.setenv("GEMINI_PRIMARY_MODEL", "gemini-3.6-flash")
     gemini.default["gemini-3.6-flash"] = response(json.dumps(EXTRACTED))
     run(llm.extract_primary(IMG))  # different model id -> new call
-    assert gemini.models_called() == ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-4-hydrogen",
+    assert gemini.models_called() == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash-lite",
                                       "gemini-3.6-flash"]
 
 
@@ -437,7 +437,7 @@ def test_chat_stream_yields_text_and_maps_roles(gemini):
     parts = collect(llm.chat_stream("sys", MSGS))
     assert "".join(parts) == "Ferritin"
     call = gemini.calls[0]
-    assert call["stream"] and call["model"] == "gemini-4-hydrogen"
+    assert call["stream"] and call["model"] == "gemini-3.5-flash-lite"
     assert call["config"].system_instruction == "sys"
     assert call["config"].response_mime_type is None
     assert [c.role for c in call["contents"]] == ["user", "model", "user"]
@@ -489,7 +489,7 @@ def collect_into(agen, seen):
 
 # ---------------------------------------------------------------- fallback model
 
-FALLBACK = "gemini-3.1-flash-lite"
+FALLBACK = "gemini-4-hydrogen"
 
 
 @pytest.fixture
@@ -510,7 +510,7 @@ def test_fallback_model_config(monkeypatch):
 def test_extract_falls_back_when_primary_stays_overloaded(with_fallback):
     with_fallback.script[llm.DEFAULT_GEMINI_PRIMARY] = [server_error(503), server_error(503)]
     out = run(llm.extract_primary(IMG))
-    assert with_fallback.models_called() == ["gemini-4-hydrogen", "gemini-4-hydrogen", FALLBACK]
+    assert with_fallback.models_called() == ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite", FALLBACK]
     assert out.results[0].value_text == "8,2"
     assert any(FALLBACK in w and "backup" in w for w in out.warnings)
     # cached under the requested model: a repeat run costs no quota
@@ -523,14 +523,14 @@ def test_daily_quota_falls_back_without_retry(with_fallback):
     with_fallback.script[llm.DEFAULT_GEMINI_PRIMARY] = [quota_error(per_day=True)]
     out = run(llm.explain("x"))
     assert out.summary == "s"
-    assert with_fallback.models_called() == ["gemini-4-hydrogen", FALLBACK]
+    assert with_fallback.models_called() == ["gemini-3.5-flash-lite", FALLBACK]
 
 
 def test_no_fallback_for_other_errors(with_fallback):
     with_fallback.script[llm.DEFAULT_GEMINI_PRIMARY] = [response("not json")]
     with pytest.raises(llm.LLMError) as e:
         run(llm.extract_primary(IMG))
-    assert e.value.code == "bad_output" and with_fallback.models_called() == ["gemini-4-hydrogen"]
+    assert e.value.code == "bad_output" and with_fallback.models_called() == ["gemini-3.5-flash-lite"]
 
 
 def test_fallback_never_equals_the_verifier(with_fallback, monkeypatch):
@@ -553,4 +553,4 @@ def test_chat_falls_back(with_fallback):
     with_fallback.script[llm.DEFAULT_GEMINI_PRIMARY] = [server_error(503), server_error(503)]
     with_fallback.script[FALLBACK] = [[chunk("ok", finish="STOP")]]
     assert collect(llm.chat_stream("sys", MSGS[:1])) == ["ok"]
-    assert with_fallback.models_called() == ["gemini-4-hydrogen", "gemini-4-hydrogen", FALLBACK]
+    assert with_fallback.models_called() == ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite", FALLBACK]

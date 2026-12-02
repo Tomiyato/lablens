@@ -210,7 +210,7 @@ def test_gemini_verifier_call_shape(monkeypatch):
     reading, name = asyncio.run(llm.extract_verifier([(b"img", "image/png")]))
     assert name == "gemini"
     assert reading.results[0].value_text == "8,2"
-    assert seen["model"] == "gemini-3.5-flash-lite"
+    assert seen["model"] == "gemini-3.1-flash-lite"
     cfg = seen["config"]
     assert cfg.response_mime_type == "application/json"
     assert cfg.response_json_schema["type"] == "object"
@@ -219,9 +219,9 @@ def test_gemini_verifier_call_shape(monkeypatch):
 
 
 def test_gemini_models_configurable(monkeypatch):
-    assert llm.gemini_primary_model() == llm.DEFAULT_GEMINI_PRIMARY == "gemini-4-hydrogen"
-    assert llm.gemini_verifier_model() == llm.DEFAULT_GEMINI_VERIFIER == "gemini-3.5-flash-lite"
-    assert llm.gemini_fallback_model() == llm.DEFAULT_GEMINI_FALLBACK == "gemini-3.1-flash-lite"
+    assert llm.gemini_primary_model() == llm.DEFAULT_GEMINI_PRIMARY == "gemini-3.5-flash-lite"
+    assert llm.gemini_verifier_model() == llm.DEFAULT_GEMINI_VERIFIER == "gemini-3.1-flash-lite"
+    assert llm.gemini_fallback_model() == llm.DEFAULT_GEMINI_FALLBACK == "gemini-4-hydrogen"
     monkeypatch.setenv("GEMINI_PRIMARY_MODEL", "gemini-3.6-flash")
     monkeypatch.setenv("GEMINI_VERIFIER_MODEL", "gemini-3.8-flash")
     assert llm.gemini_primary_model() == "gemini-3.6-flash"
