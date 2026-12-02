@@ -1,0 +1,14 @@
+# Runtime
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+python-multipart==0.0.34
+python-dotenv==1.2.4
+anthropic==2.16.0
+google-genai==3.6.1
+pymupdf==2.2
+pillow==13.0.0
+
+# Tests (pytest + FastAPI TestClient)
+pytest==9.2.0
+httpx==0.29.0

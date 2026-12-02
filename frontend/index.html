@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LabLens — Lab results in plain language</title>
+  <meta name="description" content="LabLens explains lab test results in plain language (EN / RU / KK). Two AI models read your report, you confirm the values. Your history stays in your browser.">
+  <meta name="theme-color" content="#0e7c72">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#/" aria-label="LabLens">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m20.5 20.5-5-5"/><path d="M6.8 11.2h1.6l1.2-2.6 1.8 4.6 1.3-2h1.7"/></svg>
+        </span>
+        <span class="brand-text"><span class="brand-name">LabLens</span><span class="brand-tag" data-i18n="app.tagline">Lab results in plain language</span></span>
+      </a>
+      <div class="header-tools">
+        <span id="conn" class="conn conn-checking" role="status"></span>
+        <div id="lang-switch" class="lang-switch" role="group" data-i18n-aria="lang.label" aria-label="Language"></div>
+      </div>
+    </div>
+    <nav class="main-nav" data-i18n-aria="nav.label" aria-label="Main navigation">
+      <ul id="nav-list" class="nav-list"></ul>
+    </nav>
+  </header>
+
+  <main id="main" class="container" tabindex="-1">
+    <noscript><p>LabLens needs JavaScript to run.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-disclaimer"><strong>LabLens</strong> · <span data-i18n="footer.disclaimer"></span></p>
+      <p class="footer-privacy" data-i18n="footer.privacy"></p>
+    </div>
+  </footer>
+
+  <div class="disclaimer-bar" role="note">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+    <span data-i18n="footer.short"></span>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="dlg-title" aria-describedby="dlg-body">
+    <form method="dialog" class="dialog-inner">
+      <div class="dialog-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+      </div>
+      <h2 id="dlg-title" data-dlg-title></h2>
+      <p id="dlg-body" data-dlg-body></p>
+      <div class="btn-row end">
+        <button type="button" class="btn btn-secondary" data-dlg-no></button>
+        <button type="button" class="btn btn-danger" data-dlg-yes></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
